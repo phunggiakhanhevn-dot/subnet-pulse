@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subnet Pulse · Bittensor subnet health explorer</title>
+<meta name="description" content="Read-only health explorer for Bittensor subnets: emission share, stake concentration, weight-copy suspicion, and a day-over-day digest pulled from the public finney chain.">
+<meta property="og:title" content="Subnet Pulse">
+<meta property="og:description" content="Emission share, stake concentration, and weight-copy suspicion for every Bittensor subnet. Every number comes from the public chain.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b151c"/><circle cx="16" cy="16" r="11" fill="none" stroke="#67e8f9" stroke-width="1.6" opacity=".45"/><path d="M5 17h5l2-6 4 12 3-8 2 4h6" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Subnet Pulse <small>VN Data Tools</small></a>
+    <nav>
+      <a href="#digest">Digest</a>
+      <a href="#table">Subnets</a>
+      <a class="hide-sm" href="#method">Methodology</a>
+      <a href="data/latest.json">JSON</a>
+      <a href="https://github.com/phunggiakhanhevn-dot/subnet-pulse">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="top">
+  <section class="hero">
+    <h1>See which Bittensor subnets are healthy — and which look copied.</h1>
+    <p class="lead">Subnet Pulse is a read-only explorer. It pulls a block-pinned snapshot from the public finney chain and measures emission share, stake concentration, validator count, and a weight-copy <em>suspicion</em> score from how similar validator weight vectors are. Nothing here is signed, staked, or sent to a wallet.</p>
+    <div id="status"><span class="status"><span class="pulse warn"></span><span>Loading snapshot…</span></span></div>
+  </section>
+
+  <section id="kpis" class="kpis"></section>
+
+  <section id="digest">
+    <h2>Day-over-day digest <small id="digestMeta"></small></h2>
+    <p class="muted">Compared with a snapshot pinned ~7,200 blocks earlier (about one day at 12-second slots). Only measured changes are listed — nothing is back-filled or invented.</p>
+    <div id="digestList" class="digest"><div class="muted">Loading…</div></div>
+  </section>
+
+  <section id="table">
+    <h2>All subnets <small id="tableMeta"></small></h2>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Filter by name or netuid…" autocomplete="off">
+      <div class="flags">
+        <label><input type="checkbox" id="flagCopy"> Nearly identical weights</label>
+        <label><input type="checkbox" id="flagDiverse"> More diverse weights</label>
+        <label><input type="checkbox" id="flagConc"> High concentration</label>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="netuid" class="num">Netuid</th>
+            <th data-key="name">Name</th>
+            <th data-key="emission_share" class="num">Emission share</th>
+            <th data-key="est_tao_per_day" class="num">Est. τ / day</th>
+            <th data-key="validator_count" class="num">Validators</th>
+            <th data-key="stake_gini" class="num">Stake Gini</th>
+            <th data-key="stake_top5" class="num">Top-5 share</th>
+            <th data-key="copy_suspicion" class="num">Copy suspicion</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="tableNote"></p>
+  </section>
+
+  <section id="method">
+    <h2>Methodology and limits</h2>
+    <div class="method">
+      <h3>What is measured</h3>
+      <p>Every figure on this page comes from one pinned block on the public finney RPC <code>wss://entrypoint-finney.opentensor.ai:443</code>, read with the official Python Bittensor SDK. There is no indexer of our own, and no third-party stats API.</p>
+      <h3>Emission share</h3>
+      <p>TAO emission is split across subnets by the dTAO rules in the official docs: each eligible subnet’s moving (EMA) price becomes a demand share, that share is scaled by <code>1 − MinerBurned</code>, then the on-chain emission gate (theta and exponent read from storage) is applied and the result is renormalized. Root (netuid 0) does not receive a pool emission share. “Est. τ / day” is that share times the current block emission times 7,200 blocks — an estimate, not a settled payout.</p>
+      <h3>Stake concentration</h3>
+      <p>Gini and top-k shares use each neuron’s <code>total_stake</code> (alpha stake plus TAO stake × the global <code>TaoWeight</code>). Gini is computed only over positive stakes so empty UIDs do not inflate the score. Top-k is a share of all stake weight on the subnet.</p>
+      <h3>Weight-copy suspicion</h3>
+      <p>For every validator with a permit and a usable weight row, we drop self-weights, renormalize, and take the cosine similarity of the remaining vector to every other such validator. The suspicion score is the stake-weighted mean of each validator’s <em>highest</em> similarity. A high score means weight vectors look alike. It is <strong>not proof</strong> of weight-copying: two honest validators can converge, and commit-reveal can hide the latest row until it is revealed.</p>
+      <h3>Day-over-day</h3>
+      <p>The same pipeline is run against a snapshot pinned 7,200 blocks earlier. If that historical read fails, the digest is left empty and the error is shown rather than guessed.</p>
+      <h3>Limits</h3>
+      <p>This is a point-in-time read of public chain state, not financial advice, and not a complete substitute for running your own validator or reading a subnet’s incentive code. Reproduce any snapshot with <code>python collect.py --block &lt;N&gt;</code>.</p>
+    </div>
+  </section>
+</main>
+
+<div id="detail" class="overlay" hidden>
+  <div class="sheet">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<footer class="wrap foot">
+  <div>Built by VN Data Tools for the 2026 Bittensor Global Hackathon (Track 2: Developer Tools &amp; Infrastructure). MIT licensed.</div>
+  <div>Read-only. No wallet, no keys, no staking. Public chain data at one block. Not financial advice. Weight similarity is a suspicion signal, not an accusation.</div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.DS_Store
+.hosting_surge
+.env
+web/data/archive/
+video/tmp/
+video/cap/
+*.log
