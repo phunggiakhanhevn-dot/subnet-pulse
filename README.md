@@ -9,6 +9,7 @@ A read-only health explorer for [Bittensor](https://bittensor.com) subnets. It p
 - **A day-over-day digest** — the same metrics recomputed ~7,200 blocks earlier
 
 **Live dashboard:** https://subnet-pulse.surge.sh  
+**Demo video (1:53):** https://subnet-pulse.surge.sh/demo.mp4  
 **Latest snapshot (JSON):** https://subnet-pulse.surge.sh/data/latest.json
 
 Built by **VN Data Tools** for the 2026 Bittensor Global Hackathon, Track 2 (Developer Tools & Infrastructure). MIT licensed.

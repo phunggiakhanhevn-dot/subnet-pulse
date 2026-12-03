@@ -10,3 +10,7 @@ web/data/archive/
 video/tmp/
 video/cap/
 *.log
+web/.surge/
+video/tmp/
+video/cap/
+web/demo.mp4

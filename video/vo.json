@@ -1,0 +1,34 @@
+[
+  {
+    "id": "title",
+    "text": "Subnet Pulse: a read-only health explorer for Bittensor subnets."
+  },
+  {
+    "id": "home",
+    "text": "This snapshot was taken at block 9,641,587, on 3 December 2026 at 8:07 p.m., Vietnam time. One hundred thirty-three subnets, fourteen hundred validators, all read from the public finney chain. No wallet. No keys."
+  },
+  {
+    "id": "align",
+    "text": "The headline is the weight matrix. Of 121 subnets we could compare, 118 have validator weight vectors that match at 99 percent cosine or more. That is a measured property of the revealed weights, not a display bug."
+  },
+  {
+    "id": "digest",
+    "text": "The day-over-day digest compares the same metrics 7,200 blocks earlier, about one day. SN35 TTedu's emission share rose 0.78 percentage points, to 2.95 percent. SN73 Elenost's copy-suspicion score fell from 93 percent to 13 percent. SN96 Verathos lost 10 validator permits."
+  },
+  {
+    "id": "table",
+    "text": "lium.io still takes the largest emission share, 13.19 percent, a little lower than yesterday. Then Chutes at 6.95, and Targon at 6.06. Click any row to see the Gini, the top-five stake, and the most similar validator pairs."
+  },
+  {
+    "id": "detail",
+    "text": "Here are the similar weight vectors on lium.io. After dropping self-weights, several validators are effectively ranking the same miners. This is a suspicion signal, not proof of copying: two honest validators can also converge, and commit-reveal can hide the latest row."
+  },
+  {
+    "id": "method",
+    "text": "Every number is computed from a pinned block, with documented formulas, and published as JSON so you can audit it. Reproduce any snapshot with python collect.py, dash dash block."
+  },
+  {
+    "id": "outro",
+    "text": "Subnet Pulse is live at subnet-pulse.surge.sh, open source under the MIT license, built by VN Data Tools for the 2026 Bittensor Global Hackathon, Track 2."
+  }
+]
